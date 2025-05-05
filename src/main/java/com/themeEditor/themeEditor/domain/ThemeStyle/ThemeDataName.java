@@ -1,0 +1,5 @@
+package com.themeEditor.themeEditor.domain.ThemeStyle;
+
+public enum ThemeDataName {
+    TabbarStyle_Main, HeaderStyle_Main, MainViewStyle_Primary, MainViewStyle_Secondary, FeatureStyle_Primary, BackgroundStyle_ChatRoom, InputBarStyle_Chat, MessageCellStyle_Send, MessageCellStyle_Receive, BackgroundStyle_Passcode, LabelStyle_PasscodeTitle,  BackgroundStyle_MessageNotificationBar, LabelStyle_MessageNotificationBarName, LabelStyle_MessageNotificationBarMessage, BackgroundStyle_DirectShareBar, LabelStyle_DirectShareBarName, LabelStyle_DirectShareBarMessage, BottomBannerStyle, DefaultProfileStyle, ButtonStyle_AddFriend, SectionTitleStyle_Main, BulletStyle_Passcode, LabelStyle_DirectShareBar
+}
