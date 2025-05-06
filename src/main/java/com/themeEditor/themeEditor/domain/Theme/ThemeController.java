@@ -5,6 +5,7 @@ import com.themeEditor.themeEditor.domain.Theme.dto.ThemeDTO;
 import com.themeEditor.themeEditor.domain.ThemeStyle.ThemeStyleService;
 import com.themeEditor.themeEditor.domain.ThemeStyle.dto.ThemeStyleDTO;
 import com.themeEditor.themeEditor.domain.ThemeStyle.dto.ThemeStyleResponseDTO;
+import com.themeEditor.themeEditor.domain.Token.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +21,7 @@ public class ThemeController {
 
     private final ThemeService themeService;
     private final ThemeStyleService themeStyleService;
+    private final JwtTokenProvider jwtProvider;
 
     @PostMapping("/create")
     public ResponseEntity<ThemeStyleResponseDTO> createTheme(@RequestBody ThemeDTO themeDTO) {
@@ -43,9 +45,26 @@ public class ThemeController {
         return ResponseEntity.ok().build(); // 반환 데이터 없음
     }
 
-//    // 사용자의 테마 목록 조회
-//    @GetMapping("/loadList")
-//    public ResponseEntity<List<ThemeDTO>> loadUserThemes(@RequestHeader("Authorization") String token) {
-//
-//    }
+    @GetMapping("/loadList")
+    public ResponseEntity<List<ThemeDTO>> loadUserThemes(@RequestHeader("Authorization") String token) {
+        // 'Authorization' 헤더에서 "Bearer" 부분을 제외한 토큰 추출
+        if (token == null || !token.startsWith("Bearer ")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+        }
+        String jwtToken = token.substring(7); // "Bearer " 부분 제거
+
+        // 토큰 검증
+        if (!jwtProvider.validateToken(jwtToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+        }
+
+        // JWT 토큰에서 사용자 ID 추출
+        UUID userId = jwtProvider.getUserIdFromToken(jwtToken);
+
+        // 사용자 ID로 테마 목록 조회
+        List<ThemeDTO> themes = themeService.getUserThemes(userId);
+
+        // 테마 목록 반환
+        return ResponseEntity.ok(themes);
+    }
 }

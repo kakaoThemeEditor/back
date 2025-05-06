@@ -1,16 +1,13 @@
 package com.themeEditor.themeEditor.domain.User;
 
 
-import com.themeEditor.themeEditor.domain.User.dto.UserLoginDTO;
-import com.themeEditor.themeEditor.domain.User.dto.UserRegisterDTO;
-import com.themeEditor.themeEditor.domain.User.dto.UserTokenResponseDTO;
+import com.themeEditor.themeEditor.domain.Token.JwtTokenProvider;
+import com.themeEditor.themeEditor.domain.User.dto.*;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
@@ -18,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserController {
 
     private final UserService userService;
+    private final JwtTokenProvider jwtProvider;
 
     @PostMapping("/register")
     public ResponseEntity<UserTokenResponseDTO> register(@RequestBody UserRegisterDTO request) {
@@ -29,4 +27,32 @@ public class UserController {
     public UserTokenResponseDTO login(@RequestBody UserLoginDTO request, HttpServletRequest httpServletRequest) {
         return userService.loginUser(request, httpServletRequest);
     }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<String> resetPassword(@RequestBody UserResetPasswordDTO request) {
+        userService.resetPassword(request);
+        return ResponseEntity.ok("비밀번호가 성공적으로 변경되었습니다.");
+    }
+
+    @PostMapping("/send-verification-email")
+    public ResponseEntity<String> sendVerificationEmail(@RequestBody UserEmailDTO request) {
+        userService.sendVerificationEmail(request.getEmail());
+        return ResponseEntity.ok("인증 이메일이 전송되었습니다.");
+    }
+
+    @GetMapping("/verify-email")
+    public ResponseEntity<String> verifyEmail(@RequestParam("token") String token) {
+        try {
+            boolean isVerified = userService.verifyEmail(token); // 이메일 인증 처리
+            if (isVerified) {
+                return ResponseEntity.ok("이메일 인증이 완료되었습니다.");
+            } else {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("유효하지 않거나 만료된 인증 링크입니다.");
+            }
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("유효하지 않거나 만료된 인증 링크입니다.");
+        }
+    }
+
+
 }

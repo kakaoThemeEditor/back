@@ -6,12 +6,16 @@ import com.themeEditor.themeEditor.domain.Token.RefreshToken;
 import com.themeEditor.themeEditor.domain.Token.RefreshTokenService;
 import com.themeEditor.themeEditor.domain.User.dto.UserLoginDTO;
 import com.themeEditor.themeEditor.domain.User.dto.UserRegisterDTO;
+import com.themeEditor.themeEditor.domain.User.dto.UserResetPasswordDTO;
 import com.themeEditor.themeEditor.domain.User.dto.UserTokenResponseDTO;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -25,6 +29,7 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtProvider;
     private final RefreshTokenService refreshTokenService;
+    private EmailSenderService emailSenderService;
 
     public UserTokenResponseDTO registerUser(UserRegisterDTO request) {
         // 이메일 중복 체크
@@ -108,4 +113,43 @@ public class UserService {
         // 응답
         return new UserTokenResponseDTO(user.getName(), newAccessToken, refreshTokenStr);
     }
+
+    public void resetPassword(UserResetPasswordDTO request) {
+        Optional<User> userOptional = userRepository.findByEmail(request.getEmail());
+        if (userOptional.isEmpty()) {
+            throw new IllegalArgumentException("존재하지 않는 이메일입니다.");
+        }
+
+        User user = userOptional.get();
+        String encodedPassword = passwordEncoder.encode(request.getPassword());
+        user.setPassword(encodedPassword);
+        user.setUpdatedAt(LocalDateTime.now());
+        userRepository.save(user);
+    }
+
+    public void sendVerificationEmail(String email) {
+        String token = jwtProvider.createEmailVerificationToken(email);
+        String verificationLink = "http://localhost:8080/auth/verify-email?token=" + token;
+
+        emailSenderService.sendEmail(
+                email,
+                "이메일 인증",
+                "다음 링크를 클릭하여 인증을 완료해주세요:\n" + verificationLink
+        );
+    }
+
+    public boolean verifyEmail(String token) {
+        // 토큰 유효성 검증
+        if (!jwtProvider.validateEmailVerificationToken(token)) {
+            throw new IllegalArgumentException("유효하지 않거나 만료된 토큰입니다.");
+        }
+
+        // 토큰에서 이메일 추출
+        String email = jwtProvider.getEmailFromVerificationToken(token);
+
+        // 이메일 인증 상태 변경 없이 인증만 완료
+        return true; // 인증이 완료되었음을 나타냄
+    }
+
+
 }

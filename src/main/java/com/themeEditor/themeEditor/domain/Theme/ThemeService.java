@@ -47,4 +47,18 @@ public class ThemeService {
 
         themeRepository.save(theme); // JPA에서는 트랜잭션 안에서 자동 반영되기도 함
     }
+
+    // 사용자 ID로 테마 목록 조회
+    public List<ThemeDTO> getUserThemes(UUID userId) {
+        // 사용자 ID로 해당 사용자의 테마 목록 조회
+        List<Theme> themes = themeRepository.findAllByUserId(userId);
+
+        // Theme 엔티티를 ThemeDTO로 변환
+        return themes.stream().map(theme -> new ThemeDTO(
+                theme.getThemeId(),
+                theme.getThemeName(),
+                theme.getThemeDes(),
+                theme.getThemeImg()
+        )).collect(Collectors.toList());
+    }
 }

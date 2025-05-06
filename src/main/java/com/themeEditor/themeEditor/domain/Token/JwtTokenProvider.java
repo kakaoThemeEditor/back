@@ -12,6 +12,7 @@ import java.security.Key;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Date;
+import java.util.UUID;
 
 @Component
 public class JwtTokenProvider {
@@ -51,21 +52,23 @@ public class JwtTokenProvider {
                 .compact();
     }
 
+    public String createEmailVerificationToken(String email) {
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + 1000 * 60 * 10); // 10분
+
+        return Jwts.builder()
+                .setSubject(email)
+                .setIssuedAt(now)
+                .setExpiration(expiryDate)
+                .signWith(SignatureAlgorithm.HS256, secretKey)
+                .compact();
+    }
+
     // Refresh Token 만료일 계산 (선택적)
     public LocalDateTime getRefreshTokenExpiryDate() {
         return LocalDateTime.now().plusDays(7);
     }
 
-    // Access Token 만료일 계산 (선택적)
-    public LocalDateTime getAccessTokenExpiryDate() {
-        return LocalDateTime.now().plusMinutes(30);
-    }
-
-    // 토큰에서 userId 추출
-    public String getUserIdFromToken(String token) {
-        Claims claims = parseClaims(token);
-        return claims.getSubject();
-    }
 
     // 유효성 검사
     public boolean validateToken(String token) {
@@ -77,14 +80,15 @@ public class JwtTokenProvider {
         }
     }
 
-    // Claims 파싱
-    private Claims parseClaims(String token) {
-        return Jwts.parserBuilder()
-                .setSigningKey(key)
-                .build()
+    public UUID getUserIdFromToken(String token) {
+        Claims claims = Jwts.parser()
+                .setSigningKey(secretKey)
                 .parseClaimsJws(token)
                 .getBody();
+        return UUID.fromString(claims.getSubject());  // subject에 userId가 저장되어 있다고 가정
     }
+
+
 
     public String resolveToken(HttpServletRequest request) {
         String bearerToken = request.getHeader("Authorization");
@@ -92,5 +96,20 @@ public class JwtTokenProvider {
             return bearerToken.substring(7);
         }
         return null;
+    }
+
+
+    public boolean validateEmailVerificationToken(String token) {
+        try {
+            Jwts.parser().setSigningKey(secretKey).parseClaimsJws(token);
+            return true;
+        } catch (JwtException | IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    public String getEmailFromVerificationToken(String token) {
+        Claims claims = Jwts.parser().setSigningKey(secretKey).parseClaimsJws(token).getBody();
+        return claims.getSubject();
     }
 }

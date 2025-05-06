@@ -7,4 +7,5 @@ import java.util.UUID;
 
 public interface ThemeRepository extends JpaRepository<Theme, UUID> {
     List<Theme> findAllByUserId(UUID userId);
+
 }
