@@ -2,10 +2,12 @@ package com.themeEditor.themeEditor.domain.Theme;
 
 import com.themeEditor.themeEditor.domain.Theme.dto.ThemeCreateDTO;
 import com.themeEditor.themeEditor.domain.Theme.dto.ThemeDTO;
+import com.themeEditor.themeEditor.domain.Theme.dto.ThemeDownloadDTO;
 import com.themeEditor.themeEditor.domain.ThemeStyle.ThemeStyleService;
 import com.themeEditor.themeEditor.domain.ThemeStyle.dto.ThemeStyleDTO;
 import com.themeEditor.themeEditor.domain.ThemeStyle.dto.ThemeStyleResponseDTO;
 import com.themeEditor.themeEditor.domain.Token.JwtTokenProvider;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -81,4 +83,15 @@ public class ThemeController {
         // 테마 목록 반환
         return ResponseEntity.ok(themes);
     }
+
+
+    @PostMapping("/download")
+    public void downloadTheme(@RequestBody ThemeDownloadDTO request, HttpServletResponse response) {
+        try {
+            themeService.downloadThemeAsZip(request.getThemeId(), response);
+        } catch (Exception e) {
+            throw new RuntimeException("테마 다운로드 실패", e);
+        }
+    }
+
 }

@@ -18,6 +18,8 @@ public interface ThemeStyleRepository extends JpaRepository<ThemeStyle, UUID> {
     Optional<ThemeStyle> findByStyleType(String styleType);
 
     Optional<ThemeStyle> findByThemeIdAndStyleTypeAndThemeDataName(UUID themeId, String styleType, String themeDataName);
+
+    List<ThemeStyle> findAllByThemeId(UUID themeId);
 }
 
 
