@@ -9,6 +9,7 @@ import com.themeEditor.themeEditor.domain.User.dto.UserRegisterDTO;
 import com.themeEditor.themeEditor.domain.User.dto.UserResetPasswordDTO;
 import com.themeEditor.themeEditor.domain.User.dto.UserTokenResponseDTO;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -31,6 +32,7 @@ public class UserService {
     private final RefreshTokenService refreshTokenService;
     private EmailSenderService emailSenderService;
 
+    @Transactional
     public UserTokenResponseDTO registerUser(UserRegisterDTO request) {
         // 이메일 중복 체크
         Optional<User> existingUser = userRepository.findByEmail(request.getEmail());
@@ -52,10 +54,8 @@ public class UserService {
         user.setCreatedAt(LocalDateTime.now());
         user.setUpdatedAt(LocalDateTime.now());
 
-
         // 유저 저장
         userRepository.save(user);
-
 
         String accessToken = jwtProvider.createAccessToken(user);
         String refreshTokenStr = jwtProvider.createRefreshToken(user);
@@ -69,11 +69,10 @@ public class UserService {
         refreshToken.setExpiryDate(jwtProvider.getRefreshTokenExpiryDate());
         refreshTokenService.save(refreshToken);
 
-
         return new UserTokenResponseDTO(user.getName(), accessToken, refreshTokenStr);
     }
 
-    // 로그인 기능
+    @Transactional
     public UserTokenResponseDTO loginUser(UserLoginDTO request, HttpServletRequest httpServletRequest) {
         // 헤더에서 access token 추출
         String accessToken = jwtProvider.resolveToken(httpServletRequest);
@@ -114,6 +113,7 @@ public class UserService {
         return new UserTokenResponseDTO(user.getName(), newAccessToken, refreshTokenStr);
     }
 
+    @Transactional
     public void resetPassword(UserResetPasswordDTO request) {
         Optional<User> userOptional = userRepository.findByEmail(request.getEmail());
         if (userOptional.isEmpty()) {
@@ -127,6 +127,7 @@ public class UserService {
         userRepository.save(user);
     }
 
+    @Transactional
     public void sendVerificationEmail(String email) {
         String token = jwtProvider.createEmailVerificationToken(email);
         String verificationLink = "http://localhost:8080/auth/verify-email?token=" + token;
@@ -138,6 +139,7 @@ public class UserService {
         );
     }
 
+    @Transactional
     public boolean verifyEmail(String token) {
         // 토큰 유효성 검증
         if (!jwtProvider.validateEmailVerificationToken(token)) {
@@ -150,6 +152,4 @@ public class UserService {
         // 이메일 인증 상태 변경 없이 인증만 완료
         return true; // 인증이 완료되었음을 나타냄
     }
-
-
 }

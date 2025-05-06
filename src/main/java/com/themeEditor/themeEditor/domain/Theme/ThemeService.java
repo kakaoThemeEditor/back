@@ -18,12 +18,12 @@ public class ThemeService {
     private final ThemeRepository themeRepository;
     private final ThemeStyleService themeStyleService;
 
-    public UUID createTheme(ThemeDTO themeDTO) {
+    public UUID createTheme(ThemeDTO themeDTO, UUID userId) {
         UUID themeId = UUID.randomUUID();
 
         Theme theme = new Theme(
                 themeId,
-                UUID.randomUUID(), //userid
+                userId,
                 themeDTO.getThemeName(),
                 themeDTO.getThemeDes(),
                 themeDTO.getThemeImg(),

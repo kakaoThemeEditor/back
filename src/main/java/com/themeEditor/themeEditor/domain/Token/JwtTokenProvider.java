@@ -60,7 +60,7 @@ public class JwtTokenProvider {
                 .setSubject(email)
                 .setIssuedAt(now)
                 .setExpiration(expiryDate)
-                .signWith(SignatureAlgorithm.HS256, secretKey)
+                .signWith(key, SignatureAlgorithm.HS256)
                 .compact();
     }
 
@@ -68,7 +68,6 @@ public class JwtTokenProvider {
     public LocalDateTime getRefreshTokenExpiryDate() {
         return LocalDateTime.now().plusDays(7);
     }
-
 
     // 유효성 검사
     public boolean validateToken(String token) {
@@ -81,14 +80,17 @@ public class JwtTokenProvider {
     }
 
     public UUID getUserIdFromToken(String token) {
-        Claims claims = Jwts.parser()
-                .setSigningKey(secretKey)
-                .parseClaimsJws(token)
-                .getBody();
-        return UUID.fromString(claims.getSubject());  // subject에 userId가 저장되어 있다고 가정
+        try {
+            Claims claims = Jwts.parserBuilder()
+                    .setSigningKey(key)
+                    .build()
+                    .parseClaimsJws(token)
+                    .getBody();
+            return UUID.fromString(claims.getSubject());
+        } catch (JwtException | IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid token: " + e.getMessage());
+        }
     }
-
-
 
     public String resolveToken(HttpServletRequest request) {
         String bearerToken = request.getHeader("Authorization");
@@ -98,10 +100,9 @@ public class JwtTokenProvider {
         return null;
     }
 
-
     public boolean validateEmailVerificationToken(String token) {
         try {
-            Jwts.parser().setSigningKey(secretKey).parseClaimsJws(token);
+            Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token);
             return true;
         } catch (JwtException | IllegalArgumentException e) {
             return false;
@@ -109,7 +110,15 @@ public class JwtTokenProvider {
     }
 
     public String getEmailFromVerificationToken(String token) {
-        Claims claims = Jwts.parser().setSigningKey(secretKey).parseClaimsJws(token).getBody();
-        return claims.getSubject();
+        try {
+            Claims claims = Jwts.parserBuilder()
+                    .setSigningKey(key)
+                    .build()
+                    .parseClaimsJws(token)
+                    .getBody();
+            return claims.getSubject();
+        } catch (JwtException | IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid token: " + e.getMessage());
+        }
     }
 }

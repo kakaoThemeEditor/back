@@ -1,6 +1,7 @@
 package com.themeEditor.themeEditor.domain.Token;
 
 import com.themeEditor.themeEditor.domain.User.User;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +16,7 @@ public class RefreshTokenService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final JwtTokenProvider jwtProvider;
 
+    @Transactional
     public RefreshToken createRefreshToken(User user) {
         String token = jwtProvider.createRefreshToken(user);
         LocalDateTime now = LocalDateTime.now();
@@ -30,18 +32,22 @@ public class RefreshTokenService {
         return refreshTokenRepository.save(refreshToken);
     }
 
+    @Transactional
     public Optional<RefreshToken> findByToken(String token) {
         return refreshTokenRepository.findByToken(token);
     }
 
+    @Transactional
     public void deleteByUserId(UUID userId) {
         refreshTokenRepository.deleteByUserId(userId);
     }
 
+    @Transactional
     public boolean isExpired(RefreshToken token) {
         return token.getExpiryDate().isBefore(LocalDateTime.now());
     }
 
+    @Transactional
     public RefreshToken save(RefreshToken refreshToken) {
         return refreshTokenRepository.save(refreshToken);
     }

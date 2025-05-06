@@ -24,9 +24,23 @@ public class ThemeController {
     private final JwtTokenProvider jwtProvider;
 
     @PostMapping("/create")
-    public ResponseEntity<ThemeStyleResponseDTO> createTheme(@RequestBody ThemeDTO themeDTO) {
+    public ResponseEntity<ThemeStyleResponseDTO> createTheme(@RequestBody ThemeDTO themeDTO, @RequestHeader("Authorization") String token) {
+         // 'Authorization' 헤더에서 "Bearer" 부분을 제외한 토큰 추출
+         if (token == null || !token.startsWith("Bearer ")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+        }
+        String jwtToken = token.substring(7); // "Bearer " 부분 제거
+
+        // 토큰 검증
+        if (!jwtProvider.validateToken(jwtToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+        }
+
+        // JWT 토큰에서 사용자 ID 추출
+        UUID userId = jwtProvider.getUserIdFromToken(jwtToken);
+
         // 1. 테마 저장
-        UUID themeId = themeService.createTheme(themeDTO);
+        UUID themeId = themeService.createTheme(themeDTO, userId);
 
         // 2. 테마스타일 초기화
         themeStyleService.createDefaultStyles(themeId);
