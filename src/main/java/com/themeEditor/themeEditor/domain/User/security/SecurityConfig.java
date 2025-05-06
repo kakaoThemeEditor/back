@@ -23,7 +23,7 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable()) // REST API에서는 보통 CSRF 비활성화
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/register", "/signup", "/login", "/refresh-token").permitAll() // 여기에 회원가입 URL 포함
+                        .requestMatchers("/auth/register", "/signup", "/auth/login", "/auth/refresh-token").permitAll() // 여기에 회원가입 URL 포함
                         .anyRequest().authenticated()
                 );
 
