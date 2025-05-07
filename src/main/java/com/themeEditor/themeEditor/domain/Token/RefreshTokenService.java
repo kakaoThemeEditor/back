@@ -1,6 +1,7 @@
 package com.themeEditor.themeEditor.domain.Token;
 
 import com.themeEditor.themeEditor.domain.User.User;
+import com.themeEditor.themeEditor.domain.User.UserRepository;
 import com.themeEditor.themeEditor.domain.User.dto.UserTokenResponseDTO;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import java.util.UUID;
 public class RefreshTokenService {
 
     private final RefreshTokenRepository refreshTokenRepository;
+    private final UserRepository userRepository;
     private final JwtTokenProvider jwtProvider;
 
     @Transactional
@@ -54,32 +56,8 @@ public class RefreshTokenService {
         return refreshTokenRepository.save(refreshToken);
     }
 
-    @Transactional
-    public UserTokenResponseDTO refreshTokens(String refreshToken) {
-        // 1. 토큰 유효성 검증
-        if (!jwtProvider.validateToken(refreshToken)) {
-            throw new RuntimeException("유효하지 않은 리프레시 토큰입니다.");
-        }
-
-        // 2. 사용자 ID 추출
-        String userId = jwtProvider.getUserIdFromToken(refreshToken);
-        User user = userRepository.findById(UUID.fromString(userId))
-                .orElseThrow(() -> new UsernameNotFoundException("사용자를 찾을 수 없습니다."));
-
-        // 3. 저장된 리프레시 토큰과 비교
-        if (!refreshToken.equals(user.getRefreshToken())) {
-            throw new RuntimeException("저장된 리프레시 토큰과 일치하지 않습니다.");
-        }
-
-        // 4. 토큰 재발급
-        String newAccessToken = jwtProvider.createAccessToken(userId);
-        String newRefreshToken = jwtProvider.createRefreshToken(userId);
-
-        // 5. 새로운 리프레시 토큰 저장
-        user.setRefreshToken(newRefreshToken);
-        userRepository.save(user);
-
-        // 6. 응답 DTO 반환
-        return new UserTokenResponseDTO(newAccessToken, newRefreshToken);
+    public Optional<RefreshToken> findByUserId(UUID userId) {
+        return refreshTokenRepository.findByUserId(userId);
     }
+
 }

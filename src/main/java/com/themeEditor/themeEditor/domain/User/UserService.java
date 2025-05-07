@@ -154,7 +154,37 @@ public class UserService {
         return true; // 인증이 완료되었음을 나타냄
     }
 
+    @Transactional
     public UserTokenResponseDTO refreshTokens(String refreshToken) {
-        return refreshTokenService.refreshTokens(refreshToken);
+        // 1. 토큰 유효성 검증
+        if (!jwtProvider.validateToken(refreshToken)) {
+            throw new RuntimeException("유효하지 않은 리프레시 토큰입니다.");
+        }
+
+        // 2. 사용자 ID 추출
+        UUID userId = jwtProvider.getUserIdFromToken(refreshToken);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UsernameNotFoundException("사용자를 찾을 수 없습니다."));
+
+        // 3. DB에서 저장된 리프레시 토큰 가져오기
+        RefreshToken savedToken = refreshTokenService.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("저장된 리프레시 토큰이 없습니다."));
+
+        // 4. 전달받은 토큰과 비교
+        if (!refreshToken.equals(savedToken.getToken())) {
+            throw new RuntimeException("저장된 리프레시 토큰과 일치하지 않습니다.");
+        }
+
+        // 5. 새 토큰 발급
+        String newAccessToken = jwtProvider.createAccessToken(user);
+        String newRefreshToken = jwtProvider.createRefreshToken(user);
+
+        // 6. 리프레시 토큰 갱신
+        savedToken.setToken(newRefreshToken);
+        savedToken.setCreateDate(LocalDateTime.now());
+        savedToken.setExpiryDate(jwtProvider.getRefreshTokenExpiryDate());
+        refreshTokenService.save(savedToken);
+
+        return new UserTokenResponseDTO(user.getName(), newAccessToken, newRefreshToken);
     }
 }
