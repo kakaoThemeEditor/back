@@ -30,7 +30,7 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtProvider;
     private final RefreshTokenService refreshTokenService;
-    private EmailSenderService emailSenderService;
+    private final EmailSenderService emailSenderService;
 
     @Transactional
     public UserTokenResponseDTO registerUser(UserRegisterDTO request) {

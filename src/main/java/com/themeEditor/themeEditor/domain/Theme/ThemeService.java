@@ -11,11 +11,15 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -85,7 +89,8 @@ public class ThemeService {
         ObjectMapper mapper = new ObjectMapper();
 
         for (ThemeStyle style : styles) {
-            String selector = style.getThemeDataName();
+            String selector = style.getThemeDataName().replaceAll("_", "-");
+            ;
             ObjectNode styleJson = (ObjectNode) mapper.readTree(style.getThemeData());
 
             mergedStyles.merge(selector, styleJson, (existing, incoming) -> {
@@ -96,15 +101,27 @@ public class ThemeService {
 
         // 2. zip 파일 생성
         response.setContentType("application/zip");
-        response.setHeader("Content-Disposition", "attachment; filename=\"" + themeName + ".zip\"");
+        response.setHeader("Content-Disposition", "attachment; filename=\"" + themeName + ".ktheme\"");
 
         try (ZipOutputStream zipOut = new ZipOutputStream(response.getOutputStream())) {
             // CSS 파일 만들기
-            ZipEntry cssEntry = new ZipEntry(themeName + "/" + themeName + ".css");
+            ZipEntry cssEntry = new ZipEntry("KakaoTalkTheme.css");
             zipOut.putNextEntry(cssEntry);
 
             StringWriter cssContent = new StringWriter();
             PrintWriter writer = new PrintWriter(cssContent);
+
+            // 👉 1. ManifestStyle 추가
+            writer.println("ManifestStyle {");
+            writer.printf("  -kakaotalk-theme-name: '%s';%n", themeName);
+            writer.println("  -kakaotalk-theme-version: '11.1.0';");
+            writer.println("  -kakaotalk-theme-url: 'http://www.kakao.com';");
+            writer.println("  -kakaotalk-author-name: 'Kakao Corp.';");
+
+            // 👉 패키지 네이밍 규칙에 따라 theme-id 구성
+            String themeIdString = "com.yourcompany.kakaotalktheme." + themeName.toLowerCase().replaceAll("\\s+", "");
+            writer.printf("  -kakaotalk-theme-id: '%s';%n", themeIdString);
+            writer.println("}");
 
             for (Map.Entry<String, ObjectNode> entry : mergedStyles.entrySet()) {
                 writer.println(entry.getKey() + " {");
@@ -120,10 +137,28 @@ public class ThemeService {
             zipOut.write(cssContent.toString().getBytes(StandardCharsets.UTF_8));
             zipOut.closeEntry();
 
-            // Images 폴더 추가 (빈 폴더라도 추가됨)
-            zipOut.putNextEntry(new ZipEntry(themeName + "/Images/"));
-            zipOut.closeEntry();
+            Path imageDir = Paths.get("src/main/resources/Images", themeName);
+            if (Files.exists(imageDir)) {
+                Files.walk(imageDir)
+                        .filter(Files::isRegularFile)
+                        .forEach(filePath -> {
+                            try {
+                                String fileName = filePath.getFileName().toString();
+                                ZipEntry imageEntry = new ZipEntry("Images/" + fileName);
+                                zipOut.putNextEntry(imageEntry);
+                                Files.copy(filePath, zipOut);
+                                zipOut.closeEntry();
+                            } catch (IOException e) {
+                                // 로깅 및 무시 처리
+                            }
+                        });
+
+                // Images 폴더 추가 (빈 폴더라도 추가됨)
+                zipOut.putNextEntry(new ZipEntry("Images/"));
+                zipOut.closeEntry();
+            }
         }
     }
+
 
 }

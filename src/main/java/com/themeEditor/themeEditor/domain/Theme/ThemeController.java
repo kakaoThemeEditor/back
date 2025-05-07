@@ -12,7 +12,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.UUID;
 
@@ -92,6 +97,24 @@ public class ThemeController {
         } catch (Exception e) {
             throw new RuntimeException("테마 다운로드 실패", e);
         }
+    }
+
+    @PostMapping("/upload-image")
+    public ResponseEntity<String> uploadThemeImage(
+            @RequestParam("themeName") String themeName,
+            @RequestParam("image") MultipartFile imageFile) throws IOException {
+
+        Path imageDir = Paths.get("src/main/resources/Images", themeName);
+        Files.createDirectories(imageDir);
+
+        // 폴더가 존재하지 않으면 생성
+        if (!Files.exists(imageDir)) {
+            Files.createDirectories(imageDir);
+        }
+        Path imagePath = imageDir.resolve(imageFile.getOriginalFilename());
+        imageFile.transferTo(imagePath.toFile());
+
+        return ResponseEntity.ok("이미지 업로드 완료");
     }
 
 }
