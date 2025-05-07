@@ -128,10 +128,17 @@ public class ThemeService {
                 Iterator<Map.Entry<String, JsonNode>> fields = entry.getValue().fields();
                 while (fields.hasNext()) {
                     Map.Entry<String, JsonNode> field = fields.next();
-                    writer.printf("  %s: %s;%n", field.getKey(), field.getValue().asText());
+                    String value = field.getValue().asText();
+                    
+                    if (value.matches("(?i).+\\.(png|jpe?g|gif|webp)$")) {
+                        writer.printf("  %s: \"%s\";%n", field.getKey(), value);
+                    } else {
+                        writer.printf("  %s: %s;%n", field.getKey(), value);
+                    }
                 }
                 writer.println("}");
             }
+
 
             writer.flush();
             zipOut.write(cssContent.toString().getBytes(StandardCharsets.UTF_8));
