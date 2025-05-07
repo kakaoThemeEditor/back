@@ -90,7 +90,7 @@ public class ThemeService {
 
         for (ThemeStyle style : styles) {
             String selector = style.getThemeDataName().replaceAll("_", "-");
-            ;
+
             ObjectNode styleJson = (ObjectNode) mapper.readTree(style.getThemeData());
 
             mergedStyles.merge(selector, styleJson, (existing, incoming) -> {
@@ -111,15 +111,15 @@ public class ThemeService {
             StringWriter cssContent = new StringWriter();
             PrintWriter writer = new PrintWriter(cssContent);
 
-            // 👉 1. ManifestStyle 추가
+            // 1. ManifestStyle 추가
             writer.println("ManifestStyle {");
             writer.printf("  -kakaotalk-theme-name: '%s';%n", themeName);
             writer.println("  -kakaotalk-theme-version: '11.1.0';");
             writer.println("  -kakaotalk-theme-url: 'http://www.kakao.com';");
             writer.println("  -kakaotalk-author-name: 'Kakao Corp.';");
 
-            // 👉 패키지 네이밍 규칙에 따라 theme-id 구성
-            String themeIdString = "com.yourcompany.kakaotalktheme." + themeName.toLowerCase().replaceAll("\\s+", "");
+            // 패키지 네이밍 규칙에 따라 theme-id 구성
+            String themeIdString = "com.themeEditor.kakaotalktheme." + themeName.toLowerCase().replaceAll("\\s+", "");
             writer.printf("  -kakaotalk-theme-id: '%s';%n", themeIdString);
             writer.println("}");
 

@@ -105,13 +105,22 @@ public class ThemeController {
             @RequestParam("image") MultipartFile imageFile) throws IOException {
 
         Path imageDir = Paths.get("src/main/resources/Images", themeName);
-        Files.createDirectories(imageDir);
 
         // 폴더가 존재하지 않으면 생성
         if (!Files.exists(imageDir)) {
             Files.createDirectories(imageDir);
         }
+
+
         Path imagePath = imageDir.resolve(imageFile.getOriginalFilename());
+
+        // 동일한 이름의 파일이 이미 존재하면 저장하지 않음
+        if (Files.exists(imagePath)) {
+            return ResponseEntity
+                    .ok("이미 동일한 이름의 이미지가 존재하여 저장하지 않았습니다.");
+        }
+
+        // 이미지 저장
         imageFile.transferTo(imagePath.toFile());
 
         return ResponseEntity.ok("이미지 업로드 완료");

@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -151,5 +152,9 @@ public class UserService {
 
         // 이메일 인증 상태 변경 없이 인증만 완료
         return true; // 인증이 완료되었음을 나타냄
+    }
+
+    public UserTokenResponseDTO refreshTokens(String refreshToken) {
+        return refreshTokenService.refreshTokens(refreshToken);
     }
 }

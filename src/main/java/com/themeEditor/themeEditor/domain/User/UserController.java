@@ -54,10 +54,10 @@ public class UserController {
         }
     }
 
-//    @PostMapping("/refresh-token")
-//    public ResponseEntity<UserTokenResponseDTO> refresh(@RequestBody UserTokenResponseDTO dto) {
-//        UserTokenResponseDTO tokens = userService.registerUser(request);
-//        return ResponseEntity.ok(tokens);
-//    }
+    @PostMapping("/refresh-token")
+    public ResponseEntity<UserTokenResponseDTO> refresh(@RequestBody UserTokenResponseDTO dto) {
+        UserTokenResponseDTO tokens = userService.refreshTokens(dto.getRefreshToken());
+        return ResponseEntity.ok(tokens);
+    }
 
 }
