@@ -23,18 +23,16 @@ public class ThemeStyleInitializer {
                 ThemeDataName.TabbarStyle_Main.name(),
                 """
                 {
-                    "-ios-background-image": "maintabBgImage.png",
+                    "-ios-background-image": "",
                      "background-color": "",
-                     "-ios-friends-normal-icon-image": "maintabIcoFriends.png",
-                     "-ios-friends-selected-icon-image": "maintabIcoFriendsSelected.png",
-                     "-ios-chats-normal-icon-image": "maintabIcoChats.png",
-                     "-ios-chats-selected-icon-image": "maintabIcoChatsSelected.png",
-                     "-ios-openchats-normal-icon-image": "string",
-                     "-ios-openchats-selected-icon-image": "string",
-                     "-ios-shopping-normal-icon-image": "maintabIcoShopping.png",
-                     "-ios-shopping-selected-icon-image": "maintabIcoShoppingSelected.png",
-                     "-ios-more-normal-icon-image": "maintabIcoMore.png",
-                     "-ios-more-selected-icon-image": "maintabIcoMoreSelected.png"
+                     "-ios-friends-normal-icon-image": "",
+                     "-ios-friends-selected-icon-image": "",
+                     "-ios-chats-normal-icon-image": "",
+                     "-ios-chats-selected-icon-image": "",
+                     "-ios-shopping-normal-icon-image": "",
+                     "-ios-shopping-selected-icon-image": "",
+                     "-ios-more-normal-icon-image": "",
+                     "-ios-more-selected-icon-image": ""
                 }
                 """,
                 now,
@@ -47,7 +45,7 @@ public class ThemeStyleInitializer {
                 ThemeDataName.DefaultProfileStyle.name(),
                 """
                 {
-                    "-ios-background-image": "profileImg01.png"
+                    "-ios-background-image": ""
                 }
                 """,
                 now,
@@ -88,7 +86,7 @@ public class ThemeStyleInitializer {
                 ThemeDataName.ButtonStyle_AddFriend.name(),
                 """
                 {
-                    "-ios-image": "findBtnAddFriend.png"
+                    "-ios-image": ""
                 }
                 """,
                 now,
@@ -137,7 +135,7 @@ public class ThemeStyleInitializer {
                 """
                 {
                     "background-color": "#ffdede",
-                    "-ios-background-image": "mainBgImage.png",
+                    "-ios-background-image": "",
                     "-ios-text-color": "#664242",
                     "-ios-highlighted-text-color": "#946c6c",
                     "-ios-description-text-color": "#805959",
@@ -212,7 +210,7 @@ public class ThemeStyleInitializer {
                 """
                 {
                     "background-color": "#ffdede",
-                    "-ios-background-image": "passcodeBgImage.png"
+                    "-ios-background-image": ""
                 }
                 """,
                 now,
@@ -238,17 +236,17 @@ public class ThemeStyleInitializer {
                 ThemeDataName.BulletStyle_Passcode.name(),
                 """
                 {
-                        "-ios-bullet-first-image": "passcodeImgCode01.png",
-                        "-ios-bullet-second-image": "passcodeImgCode02.png",
-                        "-ios-bullet-third-image": "passcodeImgCode03.png",
-                        "-ios-bullet-fourth-image": "passcodeImgCode04.png",
-                        "-ios-bullet-selected-first-image": "passcodeImgCode01Selected.png",
-                        "-ios-bullet-selected-second-image": "passcodeImgCode02Selected.png",
-                        "-ios-bullet-selected-third-image": "passcodeImgCode03Selected.png",
-                        "-ios-bullet-selected-fourth-image": "passcodeImgCode04Selected.png",
+                        "-ios-bullet-first-image": "",
+                        "-ios-bullet-second-image": "",
+                        "-ios-bullet-third-image": "",
+                        "-ios-bullet-fourth-image": "",
+                        "-ios-bullet-selected-first-image": "",
+                        "-ios-bullet-selected-second-image": "",
+                        "-ios-bullet-selected-third-image": "",
+                        "-ios-bullet-selected-fourth-image": "",
                         "-ios-keypad-background-color":  "#fff2f2",
                         "-ios-keypad-text-normal-color": "#664242",
-                        "-ios-keypad-number-highlighted-image": "passcodeKeypadPressed.png"
+                        "-ios-keypad-number-highlighted-image": ""
                 }
                 """,
                 now,
@@ -265,7 +263,7 @@ public class ThemeStyleInitializer {
                 """
                 {
                     "background-color": "#ffdede",
-                    "-ios-background-image": "chatroomBgImage.png"
+                    "-ios-background-image": ""
                 }
                 """,
                 now,
@@ -358,11 +356,11 @@ public class ThemeStyleInitializer {
                 ThemeDataName.MessageCellStyle_Send.name(),
                 """
                 {
-                    "-ios-background-image": "chatroomBubbleSend01.png 17px 17px",
-                    "-ios-selected-background-image": "chatroomBubbleSend01Selected.png 17px 17px",
+                    "-ios-background-image": "",
+                    "-ios-selected-background-image": "",
                     "-ios-title-edgeinsets": "10px 11px 7px 17px",
-                    "-ios-group-background-image": "chatroomBubbleSend01Selected.png 17px 17px",
-                    "-ios-group-selected-background-image": "chatroomBubbleSend02Selected.png 17px 17px",
+                    "-ios-group-background-image": "",
+                    "-ios-group-selected-background-image": "",
                     "-ios-group-title-edgeinsets": "10px 11px 7px 17px",
                     "-ios-text-color": "#ffffff",
                     "-ios-selected-text-color": "#ffffff",
@@ -379,11 +377,11 @@ public class ThemeStyleInitializer {
                 ThemeDataName.MessageCellStyle_Receive.name(),
                 """
                 {
-                    "-ios-background-image": "chatroomBubbleReceive01.png 22px 17px",
-                    "-ios-selected-background-image": "chatroomBubbleReceive01Selected.png 22px 17px",
+                    "-ios-background-image": "",
+                    "-ios-selected-background-image": "",
                     "-ios-title-edgeinsets": "10px 17px 7px 11px",
-                    "-ios-group-background-image": "chatroomBubbleReceive02.png 22px 17px",
-                    "-ios-group-selected-background-image": "chatroomBubbleReceive02Selected.png 22px 17px",
+                    "-ios-group-background-image": "",
+                    "-ios-group-selected-background-image": "",
                     "-ios-group-title-edgeinsets": "10px 17px 7px 11px",
                     "-ios-text-color":  "#4d4d4d",
                     "-ios-selected-text-color": "#4d4d4d",
