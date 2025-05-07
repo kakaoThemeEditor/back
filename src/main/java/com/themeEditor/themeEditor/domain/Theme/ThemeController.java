@@ -104,8 +104,8 @@ public class ThemeController {
             @RequestParam("themeName") String themeName,
             @RequestParam("image") MultipartFile imageFile) throws IOException {
 
-        Path imageDir = Paths.get("src/main/resources/Images", themeName);
-
+        String projectPath = System.getProperty("user.dir");  // 현재 실행 중인 프로젝트 경로
+        Path imageDir = Paths.get(projectPath, "src/main/resources/Images", themeName);
         // 폴더가 존재하지 않으면 생성
         if (!Files.exists(imageDir)) {
             Files.createDirectories(imageDir);
